@@ -1,5 +1,5 @@
 <?php
-// Инициализация сессии должна быть в самом начале
+// Инициализация сессии
 session_start();
 header('Content-Type: text/html; charset=UTF-8');
 
@@ -76,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
     
     $values = array();
     
-    // Если пользователь авторизован И нет ошибок после POST, берем данные из БД
+    // Если пользователь авторизован и нет ошибок после POST, берем данные из БД
     if (!empty($_SESSION['uid']) && !$has_errors) {
         $stmt = $pdo->prepare("SELECT * FROM application WHERE id = ?");
         $stmt->execute([$_SESSION['uid']]);
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
             $values['languages'] = $stmt->fetchAll(PDO::FETCH_COLUMN);
         }
     } else {
-        // Если не авторизован (или нужно показать ошибочный ввод), берем из кук (задача 4)
+        // Если не авторизован (или нужно показать ошибочный ввод), берем из cookies
         $values['fio'] = $_COOKIE['fio_value'] ?? '';
         $values['phone'] = $_COOKIE['phone_value'] ?? '';
         $values['email'] = $_COOKIE['email_value'] ?? '';
@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'GET') {
 else if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_form'])) {
     $errors = FALSE;
     
-    // ----- ВАЛИДАЦИЯ ВСЕХ ПОЛЕЙ (Из предыдущей задачи) -----
+    // ----- ВАЛИДАЦИЯ ВСЕХ ПОЛЕЙ -----
     // ФИО
     if (empty($_POST['fio']) || !preg_match('/^[a-zA-Zа-яА-ЯёЁ\s]{1,150}$/u', $_POST['fio'])) {
         setcookie('fio_error', '1', time() + 24 * 60 * 60);
